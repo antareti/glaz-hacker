@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Глаз Хакера | OSINT Elite</title>
+    <style>
+        :root {
+            --bg-deep: #050a05;
+            --glass-bg: rgba(10, 25, 10, 0.7);
+            --accent-green: #00ff7f;
+            --border-glass: rgba(0, 255, 127, 0.2);
+            --text-white: #e0f0e0;
+        }
+
+        body {
+            margin: 0;
+            background: radial-gradient(circle at top, #0a150a 0%, var(--bg-deep) 100%);
+            color: var(--text-white);
+            font-family: 'Inter', sans-serif;
+            font-size: 1.2rem;
+            min-height: 100vh;
+        }
+
+        /* Разделитель секций */
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-glass), transparent);
+            margin: 40px 0;
+            width: 100%;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border-glass);
+            border-radius: 30px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 5%;
+            background: rgba(5, 15, 5, 0.95);
+            position: fixed;
+            width: 100%;
+            box-sizing: border-box;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .user-info { display: flex; align-items: center; gap: 25px; }
+        
+        /* Максимально увеличенный аватар */
+        .avatar { 
+            width: 120px; 
+            height: 120px; 
+            border-radius: 50%; 
+            border: 4px solid var(--accent-green); 
+            box-shadow: 0 0 25px rgba(0, 255, 127, 0.4);
+            object-fit: cover;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 220px 20px 100px; }
+
+        /* Кнопка контактов */
+        .btn-contact {
+            background: var(--accent-green);
+            color: #000;
+            text-decoration: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 1.1rem;
+            transition: 0.3s;
+            box-shadow: 0 0 15px rgba(0, 255, 127, 0.3);
+            text-transform: uppercase;
+        }
+
+        .btn-contact:hover {
+            box-shadow: 0 0 30px var(--accent-green);
+            transform: scale(1.05);
+        }
+
+        /* Секция поиска */
+        .search-section { padding: 50px; margin-bottom: 60px; text-align: center; }
+        .search-types { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+        .type-btn { background: #000; border: 1px solid var(--border-glass); color: #fff; padding: 12px 22px; border-radius: 10px; cursor: pointer; transition: 0.2s; }
+        .type-btn.active { background: var(--accent-green); color: #000; font-weight: bold; box-shadow: 0 0 15px var(--accent-green); }
+
+        .input-group { display: flex; gap: 10px; }
+        input { flex: 1; background: #000; border: 1px solid var(--border-glass); padding: 20px; border-radius: 12px; color: var(--accent-green); font-size: 1.3rem; outline: none; }
+        .btn-search { background: var(--accent-green); color: #000; border: none; padding: 0 45px; border-radius: 12px; font-weight: 800; cursor: pointer; transition: 0.3s; }
+        .btn-search:hover { filter: brightness(1.2); }
+
+        #terminal { display: none; margin-top: 25px; text-align: left; font-family: 'Courier New', monospace; color: var(--accent-green); background: rgba(0,0,0,0.8); padding: 25px; border-radius: 15px; border-left: 3px solid var(--accent-green); }
+
+        /* Сетка медиа */
+        .media-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 30px; margin-top: 50px; }
+        .gif-box { height: 550px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .map-box { height: 550px; background: url('https://w.wallhaven.cc/full/6o/wallhaven-6oxp96.jpg') center/cover; position: relative; }
+
+        .progress-bar { width: 100%; height: 8px; background: #111; margin-top: 25px; border-radius: 4px; display: none; overflow: hidden; }
+        .progress-fill { width: 0%; height: 100%; background: var(--accent-green); transition: 0.4s ease-out; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="user-info">
+        <img src="a.png" class="avatar" alt="Admin Avatar">
+        <div style="font-weight: 900; color: var(--accent-green); font-size: 2rem; letter-spacing: -1px;">ГЛАЗ ХАКЕРА</div>
+    </div>
+    <a href="https://t.me/softpack1977" target="_blank" class="btn-contact">СВЯЗАТЬСЯ В TG</a>
+</header>
+
+<div class="container">
+    <!-- Блок Поиска -->
+    <div class="glass-panel search-section">
+        <div class="search-types">
+            <button class="type-btn active" onclick="sel('ТЕЛЕФОН')">ТЕЛЕФОН</button>
+            <button class="type-btn" onclick="sel('ФИО')">ФИО</button>
+            <button class="type-btn" onclick="sel('АВТО')">АВТО</button>
+            <button class="type-btn" onclick="sel('EMAIL')">EMAIL</button>
+            <button class="type-btn" onclick="sel('TG ID')">TG ID</button>
+        </div>
+        <div class="input-group">
+            <input type="text" id="target" placeholder="Введите номер для пробива...">
+            <button class="btn-search" onclick="run()">НАЧАТЬ ПОИСК</button>
+        </div>
+        <div class="progress-bar" id="pb"><div class="progress-fill" id="pf"></div></div>
+        <div id="terminal"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Блок Визуализации -->
+    <div class="media-grid">
+        <div class="glass-panel gif-box">
+            <img src="a.gif" alt="Hacker Animation" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+        <div class="glass-panel map-box">
+            <div style="position: absolute; bottom: 30px; left: 30px; background: rgba(0,0,0,0.85); padding: 20px; border-radius: 12px; border: 1px solid var(--accent-green); backdrop-filter: blur(5px);">
+                <small style="color: var(--accent-green); font-weight: bold; display: block; margin-bottom: 5px;">SATELLITE_TRACKING_ON</small>
+                <div id="coords" style="font-family: monospace; font-size: 1.1rem;">LAT: 55.7512 | LNG: 37.6203</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let mode = 'ТЕЛЕФОН';
+    const logs = {
+        'ТЕЛЕФОН': ["Инициализация HLR-протокола...", "Запрос к БД сотовых операторов...", "Сбор данных из GetContact/TrueCaller...", "Поиск связанных объявлений..."],
+        'ФИО': ["Сканирование реестров задолженностей...", "Анализ профилей VK/OK/FB...", "Проверка налоговых отчислений...", "Сверка с базой судебных актов..."],
+        'АВТО': ["Запрос истории владения по VIN...", "Проверка базы страховых случаев...", "Анализ данных дорожных камер...", "Поиск в архивах объявлений..."],
+        'EMAIL': ["Проверка по базе HaveIBeenPwned...", "Деанонимизация через связанные аккаунты...", "Анализ доменных метаданных...", "Извлечение IP-адресов регистрации..."],
+        'TG ID': ["Парсинг истории Telegram-имен...", "Поиск по архивам слитых баз ботов...", "Сбор данных из открытых чатов...", "Установка связей с моб. номером..."]
+    };
+
+    function sel(t) {
+        document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+        mode = t;
+        document.getElementById('target').placeholder = `Введите ${t}...`;
+    }
+
+    function run() {
+        const val = document.getElementById('target').value;
+        if(!val) return alert("Введите данные для анализа!");
+        
+        const t = document.getElementById('terminal');
+        const f = document.getElementById('pf');
+        const pb = document.getElementById('pb');
+        
+        pb.style.display = 'block';
+        t.style.display = 'block';
+        t.innerHTML = `<span style="color:#fff">[SYSTEM] ИНИЦИАЦИЯ ПРОЦЕССА: ${mode}</span><br>`;
+        f.style.width = '0%';
+        
+        let i = 0;
+        const interval = setInterval(() => {
+            if(i < 4) {
+                t.innerHTML += `> ${logs[mode][i]}<br>`;
+                f.style.width = ((i+1)*25) + '%';
+                i++;
+            } else {
+                clearInterval(interval);
+                t.innerHTML += `<br><span style="color:#fff; font-weight:bold;">[УСПЕХ] Найден критический объем данных по объекту "${val}". Полный пакет документов доступен у администратора: @softpack1977</span>`;
+            }
+        }, 750);
+    }
+
+    // Имитация движения спутника на карте
+    setInterval(() => {
+        const lat = (55 + Math.random()).toFixed(4);
+        const lng = (37 + Math.random()).toFixed(4);
+        document.getElementById('coords').innerText = `LAT: ${lat} | LNG: ${lng}`;
+    }, 2500);
+</script>
+
+</body>
+</html>
